@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">Portfolio</p><h1>Projects</h1><p class="muted">Create and manage project boards. Archive hides a project from the sidebar without deleting tasks/evidence.</p></div></header>
+<section class="panel"><h2>New project</h2><form method="post" action="/web/projects" class="task-form"><div class="form-row"><label>Name<input name="name" required></label><label>Slug<input name="slug" required placeholder="matomo"></label><label>Key prefix<input name="key_prefix" required placeholder="MATOMO"></label><label>Color<select name="color" class="color-select">{% for color in project_colors %}<option value="{{ color }}" {% if color == 'amber' %}selected{% endif %}>{{ color|title }}</option>{% endfor %}</select></label></div><label>Description<textarea name="description"></textarea></label><button class="primary">Create project</button></form></section>
+<section class="project-grid">
+  {% for p in projects %}
+    <article class="project-card color-{{ p.color }} {% if p.status == 'archived' %}is-archived{% endif %}">
+      <a href="/p/{{ p.slug }}" class="project-card-main">
+        <span>{{ p.key_prefix }}</span>
+        <h2>{{ p.name }}</h2>
+        <p>{{ p.description }}</p>
+        <small>{{ p.counts.values()|sum }} open tasks · {{ p.status }}</small>
+      </a>
+      {% if p.status == 'archived' %}
+        <form method="post" action="/web/projects/{{ p.slug }}/restore">
+          <button class="ghost" type="submit">Restore</button>
+        </form>
+      {% else %}
+        <form method="post" action="/web/projects/{{ p.slug }}/archive" onsubmit="return confirm('Archive project {{ p.name }}? Tasks/evidence stay safe, project is hidden from sidebar.')">
+          <button class="ghost danger" type="submit">Archive</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

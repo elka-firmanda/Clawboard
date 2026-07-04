@@ -1,0 +1,17 @@
+services:
+  clawboard:
+    build: .
+    container_name: clawboard
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "0.0.0.0:8791:8000"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3).read()\""]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

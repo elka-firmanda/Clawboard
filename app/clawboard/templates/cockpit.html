@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head">
+  <div><p class="eyebrow">Today</p><h1>Personal Cockpit</h1><p class="muted">Current focus, blocked work, Claw activity, and project health in one place.</p></div>
+  <a class="primary" href="/projects">New project</a>
+</header>
+<section class="focus-grid">
+  <div class="hero-panel">
+    <p class="eyebrow">Current Focus</p>
+    {% if cockpit.focus %}<div class="card-scroll focus-scroll">{% for t in cockpit.focus %}<a class="focus-item" href="/tasks/{{ t.task_key }}"><span>{{ t.task_key }}</span><strong>{{ t.title }}</strong><small>{{ t.project_name }} · {{ t.status }}</small></a>{% endfor %}</div>{% else %}<p class="empty">No current focus. Pick a task and start it.</p>{% endif %}
+  </div>
+  <div class="metric-panel"><b>{{ cockpit.needs_human|length }}</b><span>Needs Human</span></div>
+  <div class="metric-panel"><b>{{ cockpit.claw_active|length }}</b><span>Claw Active</span></div>
+  <div class="metric-panel"><b>{{ cockpit.projects|length }}</b><span>Projects</span></div>
+</section>
+<section class="columns-3">
+  <div class="panel dashboard-card"><h2>Needs Human</h2>{% if cockpit.needs_human %}<div class="card-scroll dashboard-scroll">{% for t in cockpit.needs_human[:8] %}{% include 'task_row.html' %}{% endfor %}</div>{% else %}<p class="empty">Nothing waiting on you.</p>{% endif %}</div>
+  <div class="panel dashboard-card"><h2>Claw Active</h2>{% if cockpit.claw_active %}<div class="card-scroll dashboard-scroll">{% for t in cockpit.claw_active[:8] %}{% include 'task_row.html' %}{% endfor %}</div>{% else %}<p class="empty">Claw has no active tasks.</p>{% endif %}</div>
+  <div class="panel dashboard-card"><h2>Recently Done</h2>{% if cockpit.recent_done %}<div class="card-scroll dashboard-scroll">{% for t in cockpit.recent_done[:6] %}{% include 'task_row.html' %}{% endfor %}</div>{% else %}<p class="empty">No completed tasks yet.</p>{% endif %}</div>
+</section>
+<section class="panel dashboard-card"><h2>Latest Worklog</h2>{% if worklog %}<div class="timeline card-scroll worklog-scroll">{% for e in worklog[:8] %}<a class="event" href="/tasks/{{ e.task_key if e.task_key else '' }}"><span>{{ e.created_at[:19].replace('T',' ') }}</span><b>{{ e.actor|person_label }}</b><em>{{ e.event_type }}</em><p>{{ e.body|humanize_text }}</p></a>{% endfor %}</div>{% else %}<p class="empty">No worklog entries yet.</p>{% endif %}</section>
+{% endblock %}

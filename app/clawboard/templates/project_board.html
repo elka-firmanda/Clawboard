@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">{{ project.key_prefix }}</p><h1>{{ project.name }}</h1><p class="muted">{{ project.description }}</p><p class="muted">Drag task cards between columns to update status.</p></div><div class="header-actions"><button class="ghost" type="button" data-open="project-settings">Settings</button><button class="primary" data-open="new-task">New task</button></div></header>
+<section id="project-settings" class="panel drawer task-float hidden" role="dialog" aria-modal="true" aria-labelledby="project-settings-title"><div class="float-head"><h2 id="project-settings-title">Project settings</h2><button class="ghost icon-button" type="button" data-close="project-settings" aria-label="Close project settings form">×</button></div><form method="post" action="/web/projects/{{ project.slug }}/settings" class="task-form"><div class="form-row"><label>Name<input name="name" required value="{{ project.name }}"></label><label>Slug<input name="slug_display" value="{{ project.slug }}" disabled aria-disabled="true"></label><label>Key prefix<input name="key_prefix_display" value="{{ project.key_prefix }}" disabled aria-disabled="true"></label><label>Color<select name="color" class="color-select">{% for color in project_colors %}<option value="{{ color }}" {% if project.color == color %}selected{% endif %}>{{ color|title }}</option>{% endfor %}</select></label></div><label>Description<textarea name="description">{{ project.description }}</textarea></label><p class="muted compact">Slug and key prefix are locked so existing URLs and task keys stay stable.</p><button class="primary">Save settings</button></form></section>
+<section id="new-task" class="panel drawer task-float hidden" role="dialog" aria-modal="true" aria-labelledby="new-task-title"><div class="float-head"><h2 id="new-task-title">Create task</h2><button class="ghost icon-button" type="button" data-close="new-task" aria-label="Close new task form">×</button></div><form method="post" action="/web/projects/{{ project.slug }}/tasks" class="task-form"><label>Title<input name="title" required></label><label>Description<textarea name="description"></textarea></label><label>Acceptance criteria<textarea name="acceptance_criteria"></textarea></label><div class="form-row"><label>Priority<select name="priority"><option>normal</option><option>high</option><option>urgent</option><option>low</option></select></label><label>Assignee<select name="assignee">{% for a in assignees %}<option value="{{ a }}">{{ a|person_label }}</option>{% endfor %}</select></label><label>Status<select name="status">{% for s in statuses %}<option value="{{ s }}">{{ status_labels[s] }}</option>{% endfor %}</select></label></div><button class="primary">Create</button></form></section>
+<section class="board" data-kanban-board data-project-slug="{{ project.slug }}" data-refresh-interval="5000">
+  {% for s in statuses %}
+    <div class="lane" data-status="{{ s }}">
+      <div class="lane-head"><h2>{{ status_labels[s] }}</h2><span data-lane-count>{{ by_status.get(s, [])|length }}</span></div>
+      <div class="lane-dropzone" data-dropzone>
+        {% for t in by_status.get(s, []) %}
+          <article class="card priority-{{ t.priority }}" draggable="true" data-task-card data-task-key="{{ t.task_key }}" data-current-status="{{ s }}" data-title="{{ t.title|e }}" data-description="{{ t.description|e }}" data-acceptance-criteria="{{ t.acceptance_criteria|e }}" data-priority="{{ t.priority }}" data-assignee="{{ t.assignee }}">
+            <a class="card-link" href="/tasks/{{ t.task_key }}">
+              <span class="task-key">{{ t.task_key }}</span>
+              <strong>{{ t.title }}</strong>
+              <small>{{ t.assignee|person_label }} · {{ t.priority }} · {{ t.artifact_count }} evidence</small>
+            </a>
+          </article>
+        {% endfor %}
+        <p class="empty compact" data-empty-state {% if by_status.get(s, []) %}hidden{% endif %}>No tasks</p>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+<div class="toast" data-toast hidden></div>
+{% endblock %}

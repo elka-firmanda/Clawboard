@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login · Clawboard</title><link rel="stylesheet" href="/static/css/app.css"></head>
+<body class="login-body">
+  <section class="login-card">
+    <div class="brand center"><span class="brand-mark">CB</span><span><strong>Clawboard</strong><small>Personal Ops</small></span></div>
+    <h1>Sign in</h1>
+    <p>Access Human's project cockpit and Claw worklog.</p>
+    {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login" class="stack">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label>Username<input name="username" required autofocus></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="primary" type="submit">Enter cockpit</button>
+    </form>
+  </section>
+</body>
+</html>
